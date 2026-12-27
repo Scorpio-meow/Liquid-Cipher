@@ -41,7 +41,12 @@ export function initPWA() {
         if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
     });
     let refreshing = false;
+    let controlled = navigator.serviceWorker.controller !== null;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!controlled) {
+            controlled = true;
+            return;
+        }
         if (refreshing) return;
         refreshing = true;
         window.location.reload();

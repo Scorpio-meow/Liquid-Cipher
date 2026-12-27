@@ -10,9 +10,13 @@ function byId(id) {
     if (!el) throw new Error(`缺少介面元素 #${id}`);
     return el;
 }
+function setUnavailable(button, isUnavailable) {
+    button.setAttribute('aria-disabled', String(isUnavailable));
+}
 export class HudView {
     constructor() {
         this.el = {
+            eyebrow: byId('hud-eyebrow'),
             level: byId('hud-level'),
             spec: byId('hud-spec'),
             moves: byId('hud-moves'),
@@ -26,15 +30,17 @@ export class HudView {
             redo: byId('btn-redo'),
             hint: byId('btn-hint'),
             restart: byId('btn-restart'),
+            daily: byId('btn-daily'),
             colorBlind: byId('btn-colorblind'),
             sound: byId('btn-sound')
         };
     }
-    render(session) {
+    render(session, stage) {
         const def = session.levelDef;
         if (!def) return;
         const el = this.el;
-        el.level.textContent = String(def.level);
+        el.eyebrow.textContent = stage.hudEyebrow;
+        el.level.textContent = stage.hudTitle;
         el.spec.textContent = `${def.colorCount} 色 · ${def.tubeCount} 管`;
         el.moves.textContent = String(session.moves);
         el.par.textContent = session.optimalSteps === null ? '—' : String(session.optimalSteps);
@@ -46,12 +52,16 @@ export class HudView {
         el.progress.setAttribute('aria-valuenow', String(done));
         el.progressFill.style.transform = `scaleX(${goal > 0 ? done / goal : 0})`;
         el.progressLabel.textContent = `${done} / ${goal}`;
-        const solved = session.isSolved;
-        el.undo.disabled = !session.canUndo || solved;
-        el.redo.disabled = !session.canRedo || solved;
-        el.restart.disabled = (session.moves === 0 && !session.canRedo) || solved;
-        el.hint.disabled = solved;
+        this.renderAvailability(session);
         this.renderTime(session.stopwatch.elapsedMs);
+    }
+    renderAvailability(session) {
+        const el = this.el;
+        const solved = session.isSolved;
+        setUnavailable(el.undo, !session.canUndo || solved);
+        setUnavailable(el.redo, !session.canRedo || solved);
+        setUnavailable(el.restart, (session.moves === 0 && !session.canRedo) || solved);
+        setUnavailable(el.hint, solved);
     }
     renderTime(ms) {
         this.el.time.textContent = formatDuration(ms);
@@ -59,6 +69,10 @@ export class HudView {
     renderSettings(settings) {
         this.el.colorBlind.setAttribute('aria-pressed', String(settings.colorBlind));
         this.el.sound.setAttribute('aria-pressed', String(settings.sound));
+    }
+    renderDaily(isDone) {
+        this.el.daily.classList.toggle('is-pending', !isDone);
+        this.el.daily.setAttribute('aria-label', isDone ? '每日關卡，今日已完成' : '每日關卡，今日尚未完成');
     }
     setHintBusy(busy) {
         this.el.hint.classList.toggle('is-busy', busy);
@@ -78,18 +92,18 @@ export class StageOverlay {
     get visible() {
         return !this.root.hidden;
     }
-    showLoading(level) {
+    showLoading(stageName) {
         this.root.classList.remove('is-error');
-        this.title.textContent = `正在準備第 ${level} 關`;
-        this.desc.textContent = '求解器正在驗證盤面可解並計算最少步數。';
+        this.title.textContent = `正在準備${stageName}`;
+        this.desc.textContent = '正在確認這一關解得開，並算出最少步數。';
         this.bar.hidden = false;
         this.retry.hidden = true;
         this.root.hidden = false;
     }
-    showError(message, onRetry) {
+    showError(stageName, onRetry) {
         this.root.classList.add('is-error');
-        this.title.textContent = '關卡載入失敗';
-        this.desc.textContent = message;
+        this.title.textContent = `${stageName}載入失敗`;
+        this.desc.textContent = '這一關沒有準備好，請再試一次。';
         this.bar.hidden = true;
         this.retry.hidden = false;
         this.onRetry = onRetry;
@@ -105,9 +119,10 @@ export class Toaster {
         this.region = byId('toast-region');
         this.sr = byId('sr-status');
         this.timer = 0;
+        this.pendingAnnouncements = [];
     }
     show(message, options = {}) {
-        const { tone = 'info', durationMs = 2400 } = options;
+        const { tone = 'info', durationMs = 2400, spoken = message } = options;
         clearTimeout(this.timer);
         this.region.replaceChildren();
         const toast = document.createElement('div');
@@ -115,15 +130,21 @@ export class Toaster {
         toast.dataset.tone = tone;
         toast.textContent = message;
         this.region.append(toast);
+        this.announce(spoken);
         this.timer = setTimeout(() => {
             toast.classList.add('is-leaving');
             toast.addEventListener('animationend', () => toast.remove(), { once: true });
         }, durationMs);
     }
     announce(message) {
+        const host = document.querySelector('dialog[open]') ?? document.body;
+        if (this.sr.parentElement !== host) host.append(this.sr);
+        this.pendingAnnouncements.push(message);
+        if (this.pendingAnnouncements.length > 1) return;
         this.sr.textContent = '';
         requestAnimationFrame(() => {
-            this.sr.textContent = message;
+            this.sr.textContent = this.pendingAnnouncements.join('。');
+            this.pendingAnnouncements = [];
         });
     }
 }

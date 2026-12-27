@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Liquid Cipher 液體解鎖</title>
-    <meta name="description" content="把混在一起的試劑倒回各自的試管。每一關都經過求解器驗證可解，並以最少步數作為評級基準。">
+    <title>液體解鎖 Liquid Cipher</title>
+    <meta name="description" content="把混在一起的試劑倒回各自的試管。每一關都確認過解得開，也算好了最少步數。">
     <meta name="theme-color" content="#0c1013">
     <meta name="color-scheme" content="dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LiquidCipher">
-    <meta property="og:title" content="Liquid Cipher 液體解鎖">
-    <meta property="og:description" content="無限關卡的試劑分離解謎，每一關都經過求解器驗證。">
-    <meta property="og:image" content="./logo/android-chrome-512x512.png">
+    <meta property="og:title" content="液體解鎖 Liquid Cipher">
+    <meta property="og:description" content="無限關卡的試劑分離解謎，每一關都確認過解得開。">
+    <meta property="og:image" content="https://scorpio-meow.github.io/Liquid-Cipher/logo/android-chrome-512x512.png">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/x-icon" href="./logo/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="./logo/favicon-32x32.png">
@@ -22,33 +22,38 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./logo/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
+    <link id="web-fonts" rel="stylesheet" media="print" onload="this.media='all'" crossorigin
+        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="./src/styles/main.css">
     <link rel="stylesheet" href="./src/styles/components.css">
 </head>
 
 <body>
-    <a class="skip-link" href="#stage">跳到遊戲區</a>
+    <a class="skip-link" href="#board">跳到遊戲區</a>
     <div class="app">
         <header class="topbar">
-            <div class="brand">
+            <h1 class="brand">
                 <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                         <path d="M9 3h6M10 3v6.2l-5.3 8.9A1.9 1.9 0 0 0 6.3 21h11.4a1.9 1.9 0 0 0 1.6-2.9L14 9.2V3" />
                         <path d="M7.4 15.5h9.2" />
                     </svg>
                 </span>
-                <span class="brand-name">Liquid Cipher</span>
-                <span class="brand-sub">液體解鎖</span>
-            </div>
+                <span class="brand-name">液體解鎖</span>
+                <span class="brand-sub" lang="en">Liquid Cipher</span>
+            </h1>
             <div class="topbar-actions">
-                <button id="btn-install" class="btn-chip" type="button" hidden>
+                <button id="btn-install" class="btn-chip" type="button" aria-label="安裝" hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" />
                     </svg>
                     <span>安裝</span>
+                </button>
+                <button id="btn-daily" class="btn-icon" type="button" aria-label="每日關卡" data-tip="每日關卡 (D)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+                        <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2.2 2.2 4-4.2" />
+                    </svg>
                 </button>
                 <button id="btn-colorblind" class="btn-icon" type="button" aria-pressed="false" aria-label="色盲符號"
                     data-tip="色盲符號 (C)">
@@ -80,14 +85,14 @@
         </header>
         <section class="hud" aria-label="關卡狀態">
             <div class="hud-level">
-                <span class="hud-eyebrow">關卡</span>
+                <span class="hud-eyebrow" id="hud-eyebrow">關卡</span>
                 <span class="hud-level-num" id="hud-level">—</span>
                 <span class="hud-spec" id="hud-spec"></span>
             </div>
             <dl class="hud-stats">
                 <div class="stat">
                     <dt>步數</dt>
-                    <dd><span id="hud-moves">0</span><span class="stat-par"> / <span id="hud-par">—</span></span></dd>
+                    <dd><span id="hud-moves">0</span><span class="stat-par">最少 <span id="hud-par">—</span></span></dd>
                 </div>
                 <div class="stat">
                     <dt>用時</dt>
@@ -106,8 +111,11 @@
                 <span class="progress-label" id="hud-progress-label">0 / 0</span>
             </div>
         </section>
-        <main class="stage" id="stage" tabindex="-1">
-            <canvas id="game-canvas" aria-label="試管盤面：點選一支試管再點選目標試管倒入；也可用數字鍵或方向鍵選擇、Enter 確認。"></canvas>
+        <main class="stage" id="stage">
+            <div class="board" id="board" role="application" tabindex="0" aria-label="試管盤面" aria-describedby="board-hint">
+                <canvas id="game-canvas" aria-hidden="true"></canvas>
+            </div>
+            <p class="sr-only" id="board-hint">方向鍵移動游標並播報試管內容，Enter 拿起或倒入；也可以按數字鍵直接選第 1 到 10 支試管。</p>
             <div class="stage-overlay" id="stage-overlay" hidden>
                 <div class="overlay-card">
                     <p class="overlay-title" id="overlay-title"></p>
@@ -116,25 +124,23 @@
                     <button id="btn-retry" class="btn-primary" type="button" hidden>重試</button>
                 </div>
             </div>
-            <div class="toast-region" id="toast-region" aria-live="polite"></div>
-            <p class="sr-only" id="sr-status" aria-live="polite"></p>
         </main>
         <nav class="toolbar" aria-label="操作">
-            <button id="btn-undo" class="tool" type="button" disabled>
+            <button id="btn-undo" class="tool" type="button" aria-disabled="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
                 </svg>
                 <span class="tool-label">復原</span>
                 <kbd>Z</kbd>
             </button>
-            <button id="btn-redo" class="tool" type="button" disabled>
+            <button id="btn-redo" class="tool" type="button" aria-disabled="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
                 </svg>
                 <span class="tool-label">重做</span>
                 <kbd>Y</kbd>
             </button>
-            <button id="btn-hint" class="tool tool-primary" type="button">
+            <button id="btn-hint" class="tool" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
                         d="M9.2 18h5.6M10.2 21h3.6M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" />
@@ -142,21 +148,23 @@
                 <span class="tool-label">提示</span>
                 <kbd>H</kbd>
             </button>
-            <button id="btn-restart" class="tool" type="button" disabled>
+            <button id="btn-restart" class="tool" type="button" aria-label="重玩本關" aria-disabled="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v5h5" />
                 </svg>
-                <span class="tool-label">重置</span>
+                <span class="tool-label">重玩</span>
                 <kbd>R</kbd>
             </button>
         </nav>
     </div>
-    <dialog id="win-dialog" class="dialog dialog-win" aria-labelledby="win-title">
+    <div class="toast-region" id="toast-region" aria-hidden="true"></div>
+    <p class="sr-only" id="sr-status" aria-live="polite"></p>
+    <dialog id="win-dialog" class="dialog dialog-win" aria-labelledby="win-title" closedby="none">
         <div class="win-head">
             <div class="win-rank" id="win-rank" data-rank="S">S</div>
             <div>
                 <p class="dialog-eyebrow" id="win-eyebrow"></p>
-                <h2 class="dialog-title" id="win-title"></h2>
+                <h2 class="dialog-title" id="win-title" tabindex="-1"></h2>
             </div>
         </div>
         <dl class="win-stats">
@@ -180,16 +188,77 @@
         <p class="win-note" id="win-note"></p>
         <div class="dialog-actions">
             <button id="btn-next" class="btn-primary" type="button" autofocus>
-                <span>下一關</span><kbd>Enter</kbd>
+                <span id="win-next-label">下一關</span><kbd>Enter</kbd>
             </button>
             <button id="btn-replay" class="btn-quiet" type="button">
                 <span>重玩本關</span><kbd>R</kbd>
             </button>
         </div>
     </dialog>
+    <dialog id="daily-dialog" class="dialog dialog-daily" aria-labelledby="daily-title">
+        <div class="dialog-top">
+            <div>
+                <p class="dialog-eyebrow" id="daily-date"></p>
+                <h2 class="dialog-title" id="daily-title" tabindex="-1">每日關卡</h2>
+            </div>
+            <button id="btn-close-daily" class="btn-icon" type="button" aria-label="關閉">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+            </button>
+        </div>
+        <p class="help-text" id="daily-status"></p>
+        <dl class="win-stats">
+            <div>
+                <dt>連續天數</dt>
+                <dd id="daily-streak"></dd>
+            </div>
+            <div>
+                <dt>最長連續天數</dt>
+                <dd id="daily-best-streak"></dd>
+            </div>
+            <div>
+                <dt>今日步數</dt>
+                <dd id="daily-moves"></dd>
+            </div>
+            <div>
+                <dt>今日評級</dt>
+                <dd id="daily-rank"></dd>
+            </div>
+        </dl>
+        <div class="dialog-actions">
+            <button id="btn-daily-start" class="btn-primary" type="button" autofocus>
+                <span id="daily-start-label"></span><kbd>Enter</kbd>
+            </button>
+            <button id="btn-daily-main" class="btn-quiet" type="button"></button>
+        </div>
+    </dialog>
+    <dialog id="intro-dialog" class="dialog" aria-labelledby="intro-title">
+        <div class="dialog-top">
+            <div>
+                <p class="dialog-eyebrow">新機制</p>
+                <h2 class="dialog-title" id="intro-title" tabindex="-1"></h2>
+            </div>
+        </div>
+        <div class="help-body">
+            <section id="intro-hidden">
+                <h3>隱藏液層</h3>
+                <p class="help-text">標示「?」的液層還看不到顏色。把上面的液體倒走，露出來就會揭曉；復原或重玩後，看過的顏色仍會留著。</p>
+            </section>
+            <section id="intro-lock">
+                <h3>鎖定試管</h3>
+                <p class="help-text">管口有鎖頭的試管不能倒出，也不能倒入。鎖頭旁的數字是還要完成幾支試管才會解鎖；裝滿同一種顏色就算完成一支。</p>
+            </section>
+        </div>
+        <div class="dialog-actions">
+            <button id="btn-close-intro" class="btn-primary" type="button" autofocus>
+                <span>知道了</span><kbd>Enter</kbd>
+            </button>
+        </div>
+    </dialog>
     <dialog id="help-dialog" class="dialog dialog-help" aria-labelledby="help-title">
         <div class="dialog-top">
-            <h2 class="dialog-title" id="help-title">怎麼玩</h2>
+            <h2 class="dialog-title" id="help-title" tabindex="-1">怎麼玩</h2>
             <button id="btn-close-help" class="btn-icon" type="button" aria-label="關閉">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" />
@@ -197,55 +266,81 @@
             </button>
         </div>
         <div class="help-body">
-            <section>
-                <h3>規則</h3>
-                <ol class="help-rules">
-                    <li>點一支試管拿起，再點另一支倒入。</li>
-                    <li>只能倒進空管，或頂層同色、還有空間的試管；同色的連續液層會一起倒過去。</li>
-                    <li>每支試管都只剩單一顏色（或清空）就過關。</li>
-                </ol>
-            </section>
-            <section>
-                <h3>鍵盤</h3>
-                <dl class="keys">
-                    <div>
-                        <dt><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd></dt>
-                        <dd>選擇第 1–10 支試管</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
-                        <dd>移動游標</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt>
-                        <dd>拿起 / 倒入游標所在試管</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>Z</kbd> <kbd>Y</kbd></dt>
-                        <dd>復原 / 重做</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>H</kbd></dt>
-                        <dd>提示下一步</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>R</kbd></dt>
-                        <dd>重置本關</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>C</kbd> <kbd>M</kbd></dt>
-                        <dd>色盲符號 / 音效</dd>
-                    </div>
-                    <div>
-                        <dt><kbd>Esc</kbd></dt>
-                        <dd>放下試管</dd>
-                    </div>
-                </dl>
-            </section>
-            <section>
-                <h3>評級</h3>
-                <p class="help-text">每一關都由背景求解器以廣度優先搜尋驗證可解，並算出最少步數。用最少步數完成得 S，多出 3 步以內得 A，其餘為 B。</p>
-            </section>
+            <ol class="help-rules">
+                <li>點一支試管拿起，再點另一支倒入。</li>
+                <li>只能倒進空管，或頂層同色、還有空間的試管；同色的連續液層會一起倒過去。</li>
+                <li>每支試管都只剩單一顏色（或清空）就過關。</li>
+            </ol>
+            <details class="help-more">
+                <summary>更多說明</summary>
+                <section>
+                    <h3>評級</h3>
+                    <p class="help-text">每一關都確認過解得開，也算好了最少步數。沒用提示並以最少步數完成得 S；多出的步數在最少步數的兩成以內得 A（不到 3 步以 3 步計），其餘為 B。</p>
+                    <p class="help-text">用過提示的那一關，過關前重玩或重新整理都最高只能得 A；每日關卡則是當天都算。你已經有 <span id="help-s-count">0</span> 關拿到 S。</p>
+                </section>
+                <section>
+                    <h3>復原與重玩</h3>
+                    <p class="help-text">復原可以一路退回開局。重玩本關後，按復原可以回到重玩前的盤面，重新整理頁面後也可以。</p>
+                </section>
+                <section>
+                    <h3>隱藏液層（第 30 關起）</h3>
+                    <p class="help-text">標示「?」的液層在露出前看不到顏色，露出後揭曉。同一關內看過的顏色，復原或重玩後都會留著。提示會把還沒露出的顏色也算進去。</p>
+                </section>
+                <section>
+                    <h3>鎖定試管（第 60 關起）</h3>
+                    <p class="help-text">管口有鎖頭的試管不能倒出或倒入，數字是還要完成幾支試管才會解鎖；裝滿同一種顏色就算完成一支。復原到解鎖之前，試管會重新鎖上。</p>
+                </section>
+                <section>
+                    <h3>每日關卡</h3>
+                    <p class="help-text">依你裝置上的日期出題，同一天所有人的題目相同。成績與連續天數另外記錄，不影響主線進度。</p>
+                </section>
+                <section class="help-keys">
+                    <h3>鍵盤</h3>
+                    <dl class="keys">
+                        <div>
+                            <dt><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd></dt>
+                            <dd>選擇第 1–10 支試管</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt>
+                            <dd>移動游標，並播報該試管內容</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt>
+                            <dd>拿起 / 倒入游標所在試管</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>Z</kbd> <kbd>Y</kbd></dt>
+                            <dd>復原 / 重做</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>H</kbd></dt>
+                            <dd>提示下一步</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>R</kbd></dt>
+                            <dd>重玩本關</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>D</kbd></dt>
+                            <dd>每日關卡</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>C</kbd> <kbd>M</kbd></dt>
+                            <dd>色盲符號 / 音效</dd>
+                        </div>
+                        <div>
+                            <dt><kbd>Esc</kbd></dt>
+                            <dd>放下試管</dd>
+                        </div>
+                    </dl>
+                </section>
+            </details>
+        </div>
+        <div class="dialog-actions">
+            <button id="btn-help-start" class="btn-primary" type="button" autofocus>
+                <span id="help-start-label">開始玩</span><kbd>Enter</kbd>
+            </button>
         </div>
     </dialog>
     <div class="update-banner" id="update-banner" role="status" hidden>

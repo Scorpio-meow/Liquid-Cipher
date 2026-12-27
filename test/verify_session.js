@@ -79,13 +79,72 @@ console.log('--- 正在執行對局狀態機與規則測試 ---');
 }
 {
     assert(computeRank(10, 10) === 'S', '等於最少步數為 S');
-    assert(computeRank(13, 10) === 'A', '超出 3 步內為 A');
-    assert(computeRank(14, 10) === 'B', '超出 3 步以上為 B');
+    assert(computeRank(13, 10) === 'A', '最少步數 10 步時，多 3 步內為 A');
+    assert(computeRank(14, 10) === 'B', '最少步數 10 步時，多 4 步為 B');
+    for (const [optimal, maxOver] of [[1, 3], [15, 3], [16, 4], [39, 8], [50, 10]]) {
+        assert(computeRank(optimal + maxOver, optimal) === 'A', `最少 ${optimal} 步時，多 ${maxOver} 步仍為 A`);
+        assert(computeRank(optimal + maxOver + 1, optimal) === 'B', `最少 ${optimal} 步時，多 ${maxOver + 1} 步為 B`);
+    }
     assert(computeRank(5, null) === null, '最少步數未證明時不評級');
     let t = 0;
     const sw = new Stopwatch(() => t);
     sw.start(); t = 300; sw.pause(); t = 1000; sw.start(); t = 1200;
     assert(sw.elapsedMs === 500, '碼表暫停期間不累計');
     console.log('✓ 評級與碼表驗證通過');
+}
+{
+    let clock = 0;
+    const def = generateLevel(3);
+    const path = def.optimalPath;
+    const session = new GameSession(() => clock);
+    session.load(def, null);
+    for (const m of path.slice(0, 3)) session.pour(m.from, m.to);
+    session.undo();
+    clock = 4000;
+    const boardBefore = JSON.stringify(session.board);
+    session.restart();
+    assert(session.moves === 0 && session.canUndo && !session.canRedo, '重玩後回到開局，且可以按復原');
+    assert(JSON.stringify(session.board) === JSON.stringify(def.initialBoard), '重玩後盤面必須是開局');
+    session.pour(path[0].from, path[0].to);
+    const snap = JSON.parse(JSON.stringify(session.snapshot()));
+    const reloaded = new GameSession(() => clock);
+    assert(reloaded.load(def, snap), '重玩後的快照必須可還原');
+    for (const target of [session, reloaded]) {
+        target.undo();
+        target.undo();
+        assert(target.moves === 2 && target.canRedo && JSON.stringify(target.board) === boardBefore, '復原到底後再復原，必須回到重玩前的盤面與重做紀錄');
+        assert(target.stopwatch.elapsedMs >= 4000, '回到重玩前的盤面後，用時不可歸零');
+    }
+    while (session.canUndo) session.undo();
+    session.restart();
+    assert(session.canUndo, '只剩重做紀錄時重玩，也必須能復原');
+    const tampered = { ...snap, beforeRestart: { ...snap.beforeRestart, history: [{ from: 0, to: 0, amount: 1, colorId: 'crimson' }] } };
+    const guarded = new GameSession(() => clock);
+    assert(guarded.load(def, tampered) && guarded.restartPoint === null && guarded.moves === 1, '重玩前的紀錄損毀時，只捨棄那一段');
+    const { beforeRestart, ...legacy } = snap;
+    assert(new GameSession(() => clock).load(def, legacy), '沒有重玩紀錄的舊快照必須可還原');
+    console.log('✓ 重玩本關可以復原，重新載入後也可以');
+}
+{
+    const def = generateLevel(1);
+    const solve = target => def.optimalPath.slice(target.moves).forEach(m => target.pour(m.from, m.to));
+    const session = new GameSession(() => 0);
+    session.load(def, null);
+    session.recordHintUsed();
+    session.pour(def.optimalPath[0].from, def.optimalPath[0].to);
+    session.restart();
+    const reloaded = new GameSession(() => 0);
+    reloaded.load(def, JSON.parse(JSON.stringify(session.snapshot())));
+    for (const target of [session, reloaded]) {
+        solve(target);
+        assert(target.rank === 'A', '用過提示後，重玩或重新載入都最高只能得 A');
+    }
+    session.restart();
+    solve(session);
+    assert(session.rank === 'S', '過關後再玩，提示次數重新計算');
+    reloaded.restart({ keepHints: true });
+    solve(reloaded);
+    assert(reloaded.rank === 'A', '每日關卡過關後再玩，當天的提示次數仍要保留');
+    console.log('✓ 提示次數不會因重玩或重新載入而消失');
 }
 console.log('所有對局狀態機測試全部成功！');

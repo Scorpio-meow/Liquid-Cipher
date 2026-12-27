@@ -8,7 +8,7 @@ function assert(condition, message) {
 console.log('--- 正在執行排版與點擊判定測試 ---');
 assert(JSON.stringify(splitRows(7, 2)) === '[4,3]', '7 支分 2 排應為 4 + 3');
 assert(JSON.stringify(splitRows(14, 3)) === '[5,5,4]', '14 支分 3 排應為 5 + 5 + 4');
-const viewports = [[343, 420], [375, 520], [768, 600], [1060, 520], [1400, 700], [320, 300]];
+const viewports = [[343, 420], [375, 520], [768, 600], [1060, 520], [1400, 700], [320, 300], [328, 394], [763, 207], [533, 152], [763, 111]];
 for (const [w, h] of viewports) {
     for (let n = 5; n <= 14; n++) {
         const shapes = new Array(n).fill('cylinder');
@@ -28,5 +28,6 @@ for (const [w, h] of viewports) {
         }
     }
 }
+assert(computeStageLayout(14, new Array(14).fill('cylinder'), 288, 322, 4).tubes[0].width === RENDER_CONFIG.tubeMinWidth, '高度足夠時，窄螢幕的試管不可縮到最小寬度以下');
 console.log(`✓ ${viewports.length} 種視窗 × 管數 5~14 排版不重疊、不出界且全部可點擊`);
 console.log('所有排版測試全部成功！');

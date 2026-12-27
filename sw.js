@@ -1,4 +1,4 @@
-const CACHE_NAME = 'liquid-cipher-v3';
+const CACHE_NAME = 'liquid-cipher-55234ff98b84';
 const PRECACHE_ASSETS = [
     './',
     './index.html',
@@ -7,6 +7,8 @@ const PRECACHE_ASSETS = [
     './src/core/board.js',
     './src/core/color.js',
     './src/core/constants.js',
+    './src/core/daily.js',
+    './src/core/describe.js',
     './src/core/difficulty.js',
     './src/core/fallbackLevels.js',
     './src/core/generator.js',
@@ -20,6 +22,7 @@ const PRECACHE_ASSETS = [
     './src/main.js',
     './src/pwa.js',
     './src/render/layout.js',
+    './src/render/pourMotion.js',
     './src/render/shapes.js',
     './src/render/stage.js',
     './src/render/tubePainter.js',
@@ -36,10 +39,11 @@ const PRECACHE_ASSETS = [
     './logo/apple-touch-icon.png',
     './logo/favicon.ico'
 ];
+const PRECACHE_URLS = new Set(PRECACHE_ASSETS.map((path) => new URL(path, self.location.href).href));
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(PRECACHE_ASSETS);
+            return cache.addAll([...PRECACHE_URLS].map((url) => new Request(url, { cache: 'no-cache' })));
         })
     );
 });
@@ -61,25 +65,20 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
     const url = new URL(request.url);
     if (url.origin === self.location.origin) {
+        url.search = '';
+        url.hash = '';
+        if (!PRECACHE_URLS.has(url.href)) return;
         event.respondWith(
-            caches.open(CACHE_NAME).then(async (cache) => {
-                const cachedResponse = await cache.match(request);
-                const fetchPromise = fetch(request).then((networkResponse) => {
-                    if (networkResponse && networkResponse.status === 200) {
-                        cache.put(request, networkResponse.clone());
-                    }
-                    return networkResponse;
-                }).catch(() => {
-                });
-                return cachedResponse || fetchPromise;
-            })
+            caches.open(CACHE_NAME)
+                .then((cache) => cache.match(url.href))
+                .then((cachedResponse) => cachedResponse || fetch(request))
         );
         return;
     }
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
         event.respondWith(
             caches.open(CACHE_NAME).then(async (cache) => {
-                const cachedResponse = await cache.match(request);
+                const cachedResponse = await cache.match(request, { ignoreVary: true });
                 if (cachedResponse) return cachedResponse;
                 try {
                     const networkResponse = await fetch(request);

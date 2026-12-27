@@ -34,29 +34,80 @@ export const WORKER_POLICY = {
 };
 export const APP_CONFIG = {
     schemaVersion: 2,
-    generatorVersion: 1,
+    generatorVersion: 2,
     rootSeedPrefix: 'liquid-cipher:v1',
     fallbackSeedPrefix: 'liquid-cipher:fallback:v1',
+    dailySeedPrefix: 'liquid-cipher:daily:v1',
     storageKey: 'liquid_cipher_save_v2',
     cachePrefix: 'liquid_cipher_level_v2_',
+    dailySchemaVersion: 1,
+    dailyStorageKey: 'liquid_cipher_daily_v1',
+    dailyLevelKey: 'liquid_cipher_daily_level_v1',
     legacyStorageKey: 'liquid_cipher_save_v1',
     legacyCachePrefix: 'liquid_cipher_level_cache_v1_'
 };
 export const RANK_POLICY = {
-    rankAMaxOver: 3
+    rankAMinOver: 3,
+    rankAStepsPerExtra: 5
+};
+export const MECHANIC_POLICY = {
+    sinceGeneratorVersion: 2,
+    hiddenFromLevel: 30,
+    hiddenBaseTubes: 2,
+    hiddenLevelsPerExtraTube: 40,
+    lockStages: [
+        { fromLevel: 60, thresholds: [1] },
+        { fromLevel: 120, thresholds: [2] },
+        { fromLevel: 200, thresholds: [1, 2] },
+        { fromLevel: 350, thresholds: [2, 3] },
+        { fromLevel: 600, thresholds: [1, 2, 3] }
+    ]
+};
+export const DAILY_POLICY = {
+    minColors: 7,
+    maxColors: 9,
+    capacity: 4,
+    emptyTubeCount: 2,
+    minStepsPerColor: 2,
+    maxStepsPerColor: 6,
+    hiddenTubeCount: 3,
+    maxLockThreshold: 2,
+    keepResultDays: 60
 };
 export const RENDER_CONFIG = {
     tubeAspect: 3.2,
     tubeMaxWidth: 80,
     tubeMinWidth: 30,
+    tubeFloorWidth: 12,
     cellFill: 0.58,
     maxRows: 3,
     liftRatio: 0.13,
     labelSpace: 22,
+    headroomRatio: 1.05,
+    edgePadding: 3,
     pourDurationMs: 560,
-    tiltAngleRad: Math.PI * 0.55,
+    pourFlowStart: 0.28,
+    pourFlowSpan: 0.46,
+    pourHurryFactor: 0.4,
+    pourGapRatio: 0.1,
+    pourMinGapRatio: 0.02,
+    pourMinTiltRad: Math.PI * 0.29,
+    pourMaxTiltRad: Math.PI * 0.44,
+    levelChangeMs: 180,
     shakeDurationMs: 320,
+    outlineFlashMs: 300,
     hintDurationMs: 5000,
     sealFlashMs: 700,
+    unlockFadeMs: 420,
+    revealFadeMs: 260,
     confettiParticleCount: 90
+};
+export const FEEDBACK_CONFIG = {
+    winDialogDelayMs: 950,
+    winDialogReducedDelayMs: 400,
+    winSoundDelayMs: 250,
+    staleSoundMs: 150,
+    errorSoundGapMs: 150,
+    hintPressGapMs: 500,
+    muteFadeMs: 30
 };

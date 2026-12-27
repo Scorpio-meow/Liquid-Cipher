@@ -112,12 +112,12 @@ export const MILESTONE_FALLBACK_LEVELS = {
         }
     }
 };
-function buildFallbackDefinition(level, params, seed, board, tubeShapes, solveRes) {
+function buildFallbackDefinition(identity, params, seed, board, tubeShapes, solveRes) {
     const proven = solveRes.status === 'solved';
     return {
         schemaVersion: APP_CONFIG.schemaVersion,
         generatorVersion: APP_CONFIG.generatorVersion,
-        level,
+        ...identity,
         attempt: 0,
         derivedSeed: seed,
         capacity: params.capacity,
@@ -125,6 +125,8 @@ function buildFallbackDefinition(level, params, seed, board, tubeShapes, solveRe
         tubeCount: params.tubeCount,
         initialBoard: board,
         tubeShapes,
+        locks: null,
+        hiddenLayers: null,
         knownOptimalSteps: proven ? solveRes.steps : null,
         solverProof: {
             algorithm: 'bfs',
@@ -138,8 +140,10 @@ export function deriveInfiniteFallbackLevel(level) {
     if (MILESTONE_FALLBACK_LEVELS[level]) {
         return structuredClone(MILESTONE_FALLBACK_LEVELS[level]);
     }
-    const params = getLevelParams(level);
     const seed = deriveLevelSeed(APP_CONFIG.fallbackSeedPrefix, level, 1);
+    return deriveFallbackDefinition({ level }, getLevelParams(level), seed);
+}
+export function deriveFallbackDefinition(identity, params, seed) {
     const prng = createPRNG(seed);
     const colorIds = REAGENTS.slice(0, params.colorCount).map(r => r.id);
     const emptyTubes = Array.from({ length: params.emptyTubeCount }, () => []);
@@ -147,15 +151,15 @@ export function deriveInfiniteFallbackLevel(level) {
     prng.shuffle(segments);
     const shuffledBoard = colorIds.map((_, i) => segments.slice(i * params.capacity, (i + 1) * params.capacity));
     shuffledBoard.push(...emptyTubes.map(t => [...t]));
-    const tubeShapes = assignTubeShapes(level, params.tubeCount, prng);
+    const tubeShapes = assignTubeShapes(params, prng);
     const shuffledRes = solveExact(shuffledBoard, params.capacity, EXACT_SOLVER_POLICY);
     if (shuffledRes.status === 'solved') {
-        return buildFallbackDefinition(level, params, seed, shuffledBoard, tubeShapes, shuffledRes);
+        return buildFallbackDefinition(identity, params, seed, shuffledBoard, tubeShapes, shuffledRes);
     }
     const rotatedBoard = colorIds.map((_, i) =>
         Array.from({ length: params.capacity }, (_, j) => colorIds[(i + j) % params.colorCount])
     );
     rotatedBoard.push(...emptyTubes.map(t => [...t]));
     const rotatedRes = solveExact(rotatedBoard, params.capacity, EXACT_SOLVER_POLICY);
-    return buildFallbackDefinition(level, params, seed, rotatedBoard, tubeShapes, rotatedRes);
+    return buildFallbackDefinition(identity, params, seed, rotatedBoard, tubeShapes, rotatedRes);
 }

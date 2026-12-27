@@ -1,14 +1,43 @@
 import { defineTubePath, mouthWidth } from './shapes.js';
 import { usableHeight } from './layout.js';
+import { chordCenter, lipDepth, liquidDepth } from './pourMotion.js';
 import { getAccessibleTextColor, getReagentGlyph, getReagentRgbaStr } from '../core/color.js';
-export function toBands(layers) {
+export function toBands(layers, hiddenCount) {
     const bands = [];
-    for (const c of layers) {
+    layers.forEach((c, i) => {
+        if (i < hiddenCount) {
+            bands.push({ colorId: null, units: 1 });
+            return;
+        }
         const last = bands[bands.length - 1];
         if (last && last.colorId === c) last.units++;
         else bands.push({ colorId: c, units: 1 });
-    }
+    });
     return bands;
+}
+function paintHiddenCell(ctx, w, reach, center, top, cellH, state, palette) {
+    ctx.save();
+    ctx.fillStyle = palette.hidden;
+    ctx.fillRect(-reach, top, reach * 2, cellH + 0.6);
+    ctx.beginPath();
+    ctx.rect(-reach, top, reach * 2, cellH);
+    ctx.clip();
+    ctx.strokeStyle = palette.hiddenHatch;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = -reach - cellH; x < reach; x += 7) {
+        ctx.moveTo(x, top + cellH);
+        ctx.lineTo(x + cellH, top);
+    }
+    ctx.stroke();
+    ctx.fillStyle = palette.hiddenEdge;
+    ctx.fillRect(-reach, top, reach * 2, 1);
+    ctx.fillStyle = state.colorBlind ? palette.text : palette.textMuted;
+    ctx.font = `600 ${Math.round(Math.min(w * 0.42, cellH * 0.62))}px ${palette.fontMono}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', center, top + cellH * 0.53);
+    ctx.restore();
 }
 export function drawGlyph(ctx, glyph, cx, cy, r) {
     ctx.beginPath();
@@ -95,23 +124,34 @@ export function drawGlyph(ctx, glyph, cx, cy, r) {
             throw new Error(`未知的符號: ${glyph}`);
     }
 }
-function paintLiquid(ctx, w, h, shape, bands, capacity, state) {
+function paintLiquid(ctx, w, h, shape, bands, capacity, state, palette) {
     const segH = usableHeight(h) / capacity;
+    const tilt = state.tilt ?? 0;
+    const reach = tilt === 0 ? w : w + h;
+    const brim = lipDepth(w, shape, tilt);
+    const depthOf = (units) => Math.max(brim, liquidDepth(w, h, tilt, (units * segH) / h));
     ctx.save();
     defineTubePath(ctx, 0, h, w - 3, h - 1.5, shape);
     ctx.clip();
     ctx.fillStyle = 'rgba(214, 232, 226, 0.035)';
     ctx.fillRect(-w, 0, w * 2, h);
+    ctx.save();
+    ctx.rotate(-tilt);
     let filled = 0;
     bands.forEach((band, i) => {
         if (band.units <= 0) return;
-        const bottom = h - filled * segH;
-        const top = h - (filled + band.units) * segH;
+        const bottom = depthOf(filled);
+        const top = depthOf(filled + band.units);
+        if (band.colorId === null) {
+            paintHiddenCell(ctx, w, reach, chordCenter(w, h, tilt, (top + bottom) / 2), top, bottom - top, state, palette);
+            filled += band.units;
+            return;
+        }
         ctx.fillStyle = getReagentRgbaStr(band.colorId, 1);
-        ctx.fillRect(-w, top, w * 2, bottom - top + 0.6);
+        ctx.fillRect(-reach, top, reach * 2, bottom - top + 0.6);
         if (i === bands.length - 1) {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-            ctx.fillRect(-w, top, w * 2, Math.max(1.5, segH * 0.07));
+            ctx.fillRect(-reach, top, reach * 2, Math.max(1.5, segH * 0.07));
         }
         if (state.colorBlind) {
             const ink = getAccessibleTextColor(band.colorId) === '#FFFFFF' ? 'rgba(255,255,255,0.88)' : 'rgba(12,18,16,0.78)';
@@ -120,33 +160,63 @@ function paintLiquid(ctx, w, h, shape, bands, capacity, state) {
             const r = Math.min(w * 0.17, segH * 0.26);
             const whole = Math.floor(band.units + 1e-6);
             for (let u = 0; u < whole; u++) {
-                const cy = h - (filled + u + 0.5) * segH;
+                const cy = (depthOf(filled + u) + depthOf(filled + u + 1)) / 2;
                 ctx.save();
-                drawGlyph(ctx, getReagentGlyph(band.colorId), 0, cy, r);
+                drawGlyph(ctx, getReagentGlyph(band.colorId), chordCenter(w, h, tilt, cy), cy, r);
                 ctx.restore();
             }
         }
         filled += band.units;
     });
+    ctx.restore();
+    if (state.reveal) {
+        ctx.save();
+        ctx.globalAlpha = state.reveal.alpha;
+        for (let u = state.reveal.from; u < state.reveal.to; u++) {
+            paintHiddenCell(ctx, w, w, 0, h - (u + 1) * segH, segH, state, palette);
+        }
+        ctx.restore();
+    }
     const shade = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
     shade.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
     shade.addColorStop(0.35, 'rgba(255, 255, 255, 0.0)');
     shade.addColorStop(0.75, 'rgba(0, 0, 0, 0.0)');
     shade.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+    ctx.save();
+    ctx.rotate(-tilt);
+    ctx.beginPath();
+    ctx.rect(-reach, depthOf(filled), reach * 2, reach + h);
+    ctx.rotate(tilt);
+    ctx.clip();
     ctx.fillStyle = shade;
-    ctx.fillRect(-w, h - filled * segH, w * 2, filled * segH);
+    ctx.fillRect(-w, 0, w * 2, h);
+    ctx.restore();
+    if (state.lock > 0) {
+        ctx.fillStyle = state.colorBlind ? palette.lockVeilLight : palette.lockVeil;
+        ctx.fillRect(-w, 0, w * 2, h);
+    }
     ctx.restore();
 }
+const OUTLINES = {
+    idle: { color: 'glass' },
+    hover: { color: 'glassHover' },
+    selected: { color: 'accent', isStrong: true, isGlowing: true },
+    'hint-from': { color: 'accent', isStrong: true, isGlowing: true },
+    'hint-to': { color: 'accent', isStrong: true, isGlowing: true },
+    changed: { color: 'accent', isStrong: true },
+    error: { color: 'danger', isStrong: true, isGlowing: true }
+};
 export function paintTube(ctx, tube, bands, capacity, state, palette) {
     const { width: w, height: h, shape } = tube;
-    paintLiquid(ctx, w, h, shape, bands, capacity, state);
-    const emphasized = state.emphasis === 'selected' || state.emphasis === 'hint-from' || state.emphasis === 'hint-to';
+    paintLiquid(ctx, w, h, shape, bands, capacity, state, palette);
+    const outline = OUTLINES[state.emphasis];
+    const emphasized = outline.isStrong;
     ctx.save();
-    if (emphasized) {
-        ctx.shadowColor = palette.accent;
+    ctx.strokeStyle = palette[outline.color];
+    if (outline.isGlowing) {
+        ctx.shadowColor = palette[outline.color];
         ctx.shadowBlur = 14;
     }
-    ctx.strokeStyle = emphasized ? palette.accent : state.emphasis === 'hover' ? palette.glassStrong : palette.glass;
     ctx.lineWidth = emphasized ? 2 : 1.5;
     if (state.emphasis === 'hint-to') ctx.setLineDash([5, 4]);
     defineTubePath(ctx, 0, h, w, h, shape);
@@ -169,6 +239,43 @@ export function paintTube(ctx, tube, bands, capacity, state, palette) {
     if (state.complete && bands.length === 1) {
         paintStopper(ctx, lipW, h, bands[0].colorId, state.seal);
     }
+    if (state.lock > 0) paintLock(ctx, w, state.lock, 1, palette);
+    else if (state.unlockFade > 0) paintLock(ctx, w, 0, state.unlockFade, palette);
+}
+function paintLock(ctx, w, remaining, alpha, palette) {
+    const plateW = w * 0.98;
+    const plateH = w * 0.54;
+    const isOpen = remaining === 0;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(0, isOpen ? -w * 0.02 - (1 - alpha) * w * 0.3 : -w * 0.02);
+    ctx.fillStyle = palette.surface;
+    ctx.strokeStyle = isOpen ? palette.accent : palette.glassStrong;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-plateW / 2, -plateH / 2, plateW, plateH, Math.min(8, plateH * 0.35));
+    ctx.fill();
+    ctx.stroke();
+    const bodyW = plateH * 0.52;
+    const bodyH = plateH * 0.4;
+    const iconX = isOpen ? 0 : -plateW * 0.2;
+    const bodyTop = -bodyH * 0.18;
+    ctx.fillStyle = isOpen ? palette.accent : palette.text;
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = Math.max(1.5, plateH * 0.09);
+    ctx.beginPath();
+    ctx.arc(iconX, bodyTop - (isOpen ? bodyH * 0.35 : 0), bodyW * 0.32, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(iconX - bodyW / 2, bodyTop, bodyW, bodyH, 2);
+    ctx.fill();
+    if (!isOpen) {
+        ctx.font = `600 ${Math.round(plateH * 0.62)}px ${palette.fontMono}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(remaining), plateW * 0.22, plateH * 0.04);
+    }
+    ctx.restore();
 }
 function paintStopper(ctx, lipW, h, colorId, seal) {
     const sw = lipW * 0.78;

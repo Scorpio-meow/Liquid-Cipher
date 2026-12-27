@@ -16,7 +16,7 @@ Closes #
 
 ## 測試方式
 
-- [ ] 已執行 `test/` 下全部 8 個 `bun test/verify_*.js` 驗證腳本，且全數通過
+- [ ] 已執行 `test/` 下全部 `bun test/verify_*.js` 驗證腳本，且全數通過
 - [ ] 已在桌機尺寸實際遊玩確認
 - [ ] 已在手機尺寸實際遊玩確認
 
@@ -31,4 +31,5 @@ Closes #
 - [ ] 這個 PR 只處理一件事
 - [ ] 若行為、操作或設定有變動，已同步更新 README
 - [ ] 新增或更名 `src/` 下的檔案時，已更新 `sw.js` 的 `PRECACHE_ASSETS`
+- [ ] 修改會被快取的檔案時，已更新 `sw.js` 的 `CACHE_NAME`（`bun test/verify_pwa.js` 會印出新的名稱）
 - [ ] 新的互動可以只用鍵盤完成，且動畫有尊重 `prefers-reduced-motion`

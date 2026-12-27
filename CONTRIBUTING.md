@@ -43,7 +43,7 @@ bunx serve .
 接著在瀏覽器開啟終端機顯示的網址即可。
 
 > [!TIP]
-> 本專案使用 Service Worker 快取資源。開發時如果修改沒有生效，請在瀏覽器開發者工具的 **Application → Service Workers** 勾選「Update on reload」，或改用無痕視窗測試。
+> 本專案使用 Service Worker 快取資源，已安裝的版本會一直沿用快取，重新整理也不會拿到剛改的檔案。開發時請在瀏覽器開發者工具的 **Application → Service Workers** 勾選「Update on reload」，或改用無痕視窗測試。
 
 ## 提交 Pull Request
 
@@ -84,9 +84,10 @@ feat(solver): 提示功能改為顯示剩餘最少步數
 
 - 遵循既有的模組分層：`src/core/` 是不碰 DOM 的純邏輯，畫面繪製放在 `src/render/`，介面互動放在 `src/ui/`。
 - 不引入框架、打包工具或 npm 套件。
-- 關卡生成必須維持確定性：同一個關卡序號在任何裝置上都要產生相同的盤面。
+- 關卡生成必須維持確定性：同一個關卡序號或同一個日期，在任何裝置上都要產生相同的盤面。
+- 改變既有關卡的盤面、鎖定或隱藏配置時，請遞增 `src/core/constants.js` 的 `generatorVersion`，並確認更新前進行中的對局仍能還原（`test/verify_save_compat.js` 會檢查）。
 - 新增或更名 `src/` 下的檔案時，請同步更新 `sw.js` 的 `PRECACHE_ASSETS` 清單（`test/verify_pwa.js` 會檢查）。
-- 修改會被快取的資源時，請遞增 `sw.js` 中的 `CACHE_NAME` 版本號，讓已安裝的玩家能收到新版本提示。
+- **每次發布都必須更新快取版本**：已安裝的遊戲只會讀取自己那一版的快取，不會在背景換成新檔案。只要 `PRECACHE_ASSETS` 裡任何檔案的內容有變，`sw.js` 的 `CACHE_NAME` 就必須跟著改，否則已安裝的玩家收不到更新。`CACHE_NAME` 結尾是這些檔案的內容雜湊；忘記更新時 `bun test/verify_pwa.js` 會失敗，並印出要貼到 `sw.js` 第一行的內容。
 - 沿用既有檔案的縮排、命名與匯出方式。
 
 ## 測試
@@ -101,7 +102,15 @@ bun test/verify_bugfixes.js
 bun test/verify_session.js
 bun test/verify_storage.js
 bun test/verify_layout.js
+bun test/verify_motion.js
+bun test/verify_sound.js
+bun test/verify_page.js
+bun test/verify_app.js
 bun test/verify_pwa.js
+bun test/verify_dialogs.js
+bun test/verify_mechanics.js
+bun test/verify_daily.js
+bun test/verify_save_compat.js
 ```
 
 如果修改了遊戲規則、難度曲線或關卡生成，請一併新增或更新對應的驗證腳本。涉及畫面的改動，請在桌機與手機尺寸下實際遊玩確認。

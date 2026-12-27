@@ -1,0 +1,86 @@
+{
+  "note": "由 generatorVersion 1 的程式產生的 v2 存檔",
+  "board": [
+    [
+      "crimson",
+      "amber",
+      "lime"
+    ],
+    [
+      "solar",
+      "pearl",
+      "lime",
+      "amethyst"
+    ],
+    [
+      "amethyst",
+      "emerald",
+      "crimson",
+      "crimson"
+    ],
+    [
+      "rose",
+      "cyan",
+      "umber",
+      "emerald"
+    ],
+    [
+      "amber",
+      "rose",
+      "umber",
+      "cobalt"
+    ],
+    [
+      "crimson",
+      "lime",
+      "pearl"
+    ],
+    [
+      "emerald",
+      "slate",
+      "cobalt",
+      "amber"
+    ],
+    [
+      "umber"
+    ],
+    [
+      "amethyst",
+      "solar",
+      "slate",
+      "umber"
+    ],
+    [
+      "amber",
+      "lime",
+      "amethyst",
+      "emerald"
+    ],
+    [
+      "pearl",
+      "pearl",
+      "solar",
+      "solar"
+    ],
+    [
+      "rose",
+      "cobalt",
+      "cobalt",
+      "rose"
+    ],
+    [
+      "cyan",
+      "cyan",
+      "cyan"
+    ],
+    [
+      "slate",
+      "slate"
+    ]
+  ],
+  "entries": {
+    "liquid_cipher_level_v2_205": "{\"schemaVersion\":2,\"generatorVersion\":1,\"level\":205,\"attempt\":1,\"derivedSeed\":2382058455,\"capacity\":4,\"colorCount\":12,\"tubeCount\":14,\"initialBoard\":[[\"crimson\",\"amber\",\"lime\",\"cyan\"],[\"solar\",\"pearl\",\"lime\",\"amethyst\"],[\"amethyst\",\"emerald\",\"crimson\",\"slate\"],[\"rose\",\"cyan\",\"umber\",\"emerald\"],[\"amber\",\"rose\",\"umber\",\"cobalt\"],[\"crimson\",\"lime\",\"pearl\",\"umber\"],[\"emerald\",\"slate\",\"cobalt\",\"amber\"],[\"solar\",\"cyan\",\"cyan\",\"crimson\"],[\"amethyst\",\"solar\",\"slate\",\"umber\"],[\"amber\",\"lime\",\"amethyst\",\"emerald\"],[\"pearl\",\"pearl\",\"solar\",\"slate\"],[\"rose\",\"cobalt\",\"cobalt\",\"rose\"],[],[]],\"tubeShapes\":[\"erlenmeyer\",\"hourglass\",\"erlenmeyer\",\"erlenmeyer\",\"erlenmeyer\",\"hourglass\",\"erlenmeyer\",\"erlenmeyer\",\"bulb\",\"hourglass\",\"bulb\",\"hourglass\",\"funnel\",\"cylinder\"],\"knownOptimalSteps\":38,\"solverProof\":{\"algorithm\":\"bfs\",\"optimalityProven\":true,\"exploredNodes\":18702,\"maxNodesPolicy\":2000000},\"optimalPath\":[{\"from\":0,\"to\":12,\"amount\":1,\"colorId\":\"cyan\"},{\"from\":2,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":7,\"to\":2,\"amount\":1,\"colorId\":\"crimson\"},{\"from\":7,\"to\":12,\"amount\":2,\"colorId\":\"cyan\"},{\"from\":10,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":7,\"to\":10,\"amount\":1,\"colorId\":\"solar\"},{\"from\":5,\"to\":7,\"amount\":1,\"colorId\":\"umber\"},{\"from\":8,\"to\":7,\"amount\":1,\"colorId\":\"umber\"},{\"from\":8,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":10,\"to\":8,\"amount\":2,\"colorId\":\"solar\"},{\"from\":5,\"to\":10,\"amount\":1,\"colorId\":\"pearl\"},{\"from\":5,\"to\":0,\"amount\":1,\"colorId\":\"lime\"},{\"from\":2,\"to\":5,\"amount\":2,\"colorId\":\"crimson\"},{\"from\":3,\"to\":2,\"amount\":1,\"colorId\":\"emerald\"},{\"from\":3,\"to\":7,\"amount\":1,\"colorId\":\"umber\"},{\"from\":3,\"to\":12,\"amount\":1,\"colorId\":\"cyan\"},{\"from\":9,\"to\":2,\"amount\":1,\"colorId\":\"emerald\"},{\"from\":1,\"to\":9,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":11,\"to\":3,\"amount\":1,\"colorId\":\"rose\"},{\"from\":4,\"to\":11,\"amount\":1,\"colorId\":\"cobalt\"},{\"from\":4,\"to\":7,\"amount\":1,\"colorId\":\"umber\"},{\"from\":3,\"to\":4,\"amount\":2,\"colorId\":\"rose\"},{\"from\":0,\"to\":3,\"amount\":2,\"colorId\":\"lime\"},{\"from\":1,\"to\":3,\"amount\":1,\"colorId\":\"lime\"},{\"from\":1,\"to\":10,\"amount\":1,\"colorId\":\"pearl\"},{\"from\":6,\"to\":0,\"amount\":1,\"colorId\":\"amber\"},{\"from\":8,\"to\":1,\"amount\":3,\"colorId\":\"solar\"},{\"from\":9,\"to\":8,\"amount\":2,\"colorId\":\"amethyst\"},{\"from\":9,\"to\":3,\"amount\":1,\"colorId\":\"lime\"},{\"from\":0,\"to\":9,\"amount\":2,\"colorId\":\"amber\"},{\"from\":0,\"to\":5,\"amount\":1,\"colorId\":\"crimson\"},{\"from\":6,\"to\":0,\"amount\":1,\"colorId\":\"cobalt\"},{\"from\":6,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":2,\"to\":6,\"amount\":3,\"colorId\":\"emerald\"},{\"from\":2,\"to\":8,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":11,\"to\":0,\"amount\":3,\"colorId\":\"cobalt\"},{\"from\":4,\"to\":11,\"amount\":3,\"colorId\":\"rose\"},{\"from\":4,\"to\":9,\"amount\":1,\"colorId\":\"amber\"}]}",
+    "liquid_cipher_level_v2_206": "{\"schemaVersion\":2,\"generatorVersion\":1,\"level\":206,\"attempt\":1,\"derivedSeed\":2327488914,\"capacity\":4,\"colorCount\":12,\"tubeCount\":14,\"initialBoard\":[[\"cobalt\",\"umber\",\"umber\",\"cobalt\"],[\"cyan\",\"umber\",\"emerald\",\"solar\"],[\"rose\",\"crimson\",\"pearl\",\"amethyst\"],[\"solar\",\"lime\",\"amethyst\",\"emerald\"],[\"pearl\",\"rose\",\"lime\",\"cobalt\"],[\"slate\",\"amethyst\",\"emerald\",\"slate\"],[\"slate\",\"crimson\",\"amethyst\",\"cyan\"],[\"crimson\",\"crimson\",\"slate\",\"amber\"],[\"solar\",\"lime\",\"cyan\",\"emerald\"],[\"amber\",\"pearl\",\"solar\",\"amber\"],[\"umber\",\"rose\",\"cobalt\",\"amber\"],[\"pearl\",\"cyan\",\"lime\",\"rose\"],[],[]],\"tubeShapes\":[\"hourglass\",\"funnel\",\"bulb\",\"erlenmeyer\",\"erlenmeyer\",\"funnel\",\"funnel\",\"hourglass\",\"bulb\",\"bulb\",\"hourglass\",\"erlenmeyer\",\"bulb\",\"bulb\"],\"knownOptimalSteps\":38,\"solverProof\":{\"algorithm\":\"bfs\",\"optimalityProven\":true,\"exploredNodes\":67259,\"maxNodesPolicy\":2000000},\"optimalPath\":[{\"from\":2,\"to\":12,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":7,\"to\":13,\"amount\":1,\"colorId\":\"amber\"},{\"from\":5,\"to\":7,\"amount\":1,\"colorId\":\"slate\"},{\"from\":9,\"to\":13,\"amount\":1,\"colorId\":\"amber\"},{\"from\":1,\"to\":9,\"amount\":1,\"colorId\":\"solar\"},{\"from\":1,\"to\":5,\"amount\":1,\"colorId\":\"emerald\"},{\"from\":10,\"to\":13,\"amount\":1,\"colorId\":\"amber\"},{\"from\":0,\"to\":10,\"amount\":1,\"colorId\":\"cobalt\"},{\"from\":0,\"to\":1,\"amount\":2,\"colorId\":\"umber\"},{\"from\":4,\"to\":0,\"amount\":1,\"colorId\":\"cobalt\"},{\"from\":10,\"to\":0,\"amount\":2,\"colorId\":\"cobalt\"},{\"from\":11,\"to\":10,\"amount\":1,\"colorId\":\"rose\"},{\"from\":4,\"to\":11,\"amount\":1,\"colorId\":\"lime\"},{\"from\":4,\"to\":10,\"amount\":1,\"colorId\":\"rose\"},{\"from\":4,\"to\":2,\"amount\":1,\"colorId\":\"pearl\"},{\"from\":3,\"to\":4,\"amount\":1,\"colorId\":\"emerald\"},{\"from\":3,\"to\":12,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":5,\"to\":4,\"amount\":2,\"colorId\":\"emerald\"},{\"from\":5,\"to\":12,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":7,\"to\":5,\"amount\":2,\"colorId\":\"slate\"},{\"from\":8,\"to\":4,\"amount\":1,\"colorId\":\"emerald\"},{\"from\":6,\"to\":8,\"amount\":1,\"colorId\":\"cyan\"},{\"from\":6,\"to\":12,\"amount\":1,\"colorId\":\"amethyst\"},{\"from\":6,\"to\":7,\"amount\":1,\"colorId\":\"crimson\"},{\"from\":5,\"to\":6,\"amount\":3,\"colorId\":\"slate\"},{\"from\":3,\"to\":5,\"amount\":1,\"colorId\":\"lime\"},{\"from\":9,\"to\":3,\"amount\":2,\"colorId\":\"solar\"},{\"from\":2,\"to\":9,\"amount\":2,\"colorId\":\"pearl\"},{\"from\":2,\"to\":7,\"amount\":1,\"colorId\":\"crimson\"},{\"from\":10,\"to\":2,\"amount\":3,\"colorId\":\"rose\"},{\"from\":1,\"to\":10,\"amount\":3,\"colorId\":\"umber\"},{\"from\":8,\"to\":1,\"amount\":2,\"colorId\":\"cyan\"},{\"from\":8,\"to\":5,\"amount\":1,\"colorId\":\"lime\"},{\"from\":3,\"to\":8,\"amount\":3,\"colorId\":\"solar\"},{\"from\":11,\"to\":5,\"amount\":2,\"colorId\":\"lime\"},{\"from\":11,\"to\":1,\"amount\":1,\"colorId\":\"cyan\"},{\"from\":9,\"to\":11,\"amount\":3,\"colorId\":\"pearl\"},{\"from\":9,\"to\":13,\"amount\":1,\"colorId\":\"amber\"}]}",
+    "liquid_cipher_save_v2": "{\"schemaVersion\":2,\"activeLevel\":205,\"highestLevel\":205,\"settings\":{\"colorBlind\":true,\"sound\":false},\"records\":{\"203\":{\"moves\":41,\"timeMs\":190000},\"204\":{\"moves\":38,\"timeMs\":151000}},\"seenHelp\":true,\"session\":{\"level\":205,\"derivedSeed\":2382058455,\"history\":[{\"from\":0,\"to\":12,\"amount\":1,\"colorId\":\"cyan\"},{\"from\":2,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":7,\"to\":2,\"amount\":1,\"colorId\":\"crimson\"},{\"from\":7,\"to\":12,\"amount\":2,\"colorId\":\"cyan\"},{\"from\":10,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":7,\"to\":10,\"amount\":1,\"colorId\":\"solar\"},{\"from\":5,\"to\":7,\"amount\":1,\"colorId\":\"umber\"}],\"redo\":[{\"from\":8,\"to\":13,\"amount\":1,\"colorId\":\"slate\"},{\"from\":8,\"to\":7,\"amount\":1,\"colorId\":\"umber\"}],\"elapsedMs\":83000,\"hintsUsed\":1}}"
+  }
+}

@@ -1,5 +1,6 @@
 import { APP_CONFIG } from './constants.js';
-import { isWellFormedBoard } from './board.js';
+import { isWellFormedBoard, isWellFormedTubeCounts } from './board.js';
+import { normalizeDailyState } from './daily.js';
 export function createDefaultProfile() {
     return {
         schemaVersion: APP_CONFIG.schemaVersion,
@@ -8,8 +9,26 @@ export function createDefaultProfile() {
         settings: { colorBlind: false, sound: true },
         records: {},
         seenHelp: false,
+        seenMechanics: { hidden: false, lock: false },
         session: null
     };
+}
+const RANKS = ['S', 'A', 'B'];
+function pickBetterRank(a, b) {
+    return RANKS.find(rank => rank === a || rank === b) ?? null;
+}
+function createRecord({ moves, timeMs }, rank) {
+    return RANKS.includes(rank) ? { moves, timeMs, rank } : { moves, timeMs };
+}
+export function countRank(profile, rank) {
+    return Object.values(profile.records).filter(rec => rec.rank === rank).length;
+}
+function isWellFormedLevel(def) {
+    if (!def || def.schemaVersion !== APP_CONFIG.schemaVersion) return false;
+    if (!Number.isInteger(def.capacity) || !isWellFormedBoard(def.initialBoard, def.capacity)) return false;
+    if (!Array.isArray(def.tubeShapes) || def.tubeShapes.length !== def.initialBoard.length) return false;
+    if (def.locks && !isWellFormedTubeCounts(def.locks, def.initialBoard, () => def.colorCount)) return false;
+    return !def.hiddenLayers || isWellFormedTubeCounts(def.hiddenLayers, def.initialBoard, tube => tube.length);
 }
 function isPositiveInt(n) {
     return Number.isInteger(n) && n >= 1;
@@ -78,11 +97,16 @@ export class SaveStore {
         if (data.records && typeof data.records === 'object') {
             for (const [level, rec] of Object.entries(data.records)) {
                 if (isPositiveInt(Number(level)) && rec && isPositiveInt(rec.moves) && isNonNegativeInt(rec.timeMs)) {
-                    profile.records[level] = { moves: rec.moves, timeMs: rec.timeMs };
+                    profile.records[level] = createRecord(rec, rec.rank);
                 }
             }
         }
         if (typeof data.seenHelp === 'boolean') profile.seenHelp = data.seenHelp;
+        if (data.seenMechanics) {
+            for (const key of Object.keys(profile.seenMechanics)) {
+                if (typeof data.seenMechanics[key] === 'boolean') profile.seenMechanics[key] = data.seenMechanics[key];
+            }
+        }
         if (data.session && data.session.level === profile.activeLevel) {
             profile.session = data.session;
         }
@@ -93,10 +117,7 @@ export class SaveStore {
     }
     getLevel(level) {
         const def = this.readJson(`${APP_CONFIG.cachePrefix}${level}`);
-        if (!def || def.schemaVersion !== APP_CONFIG.schemaVersion || def.level !== level) return null;
-        if (!Number.isInteger(def.capacity) || !isWellFormedBoard(def.initialBoard, def.capacity)) return null;
-        if (!Array.isArray(def.tubeShapes) || def.tubeShapes.length !== def.initialBoard.length) return null;
-        return def;
+        return isWellFormedLevel(def) && def.level === level ? def : null;
     }
     putLevel(def, keepFromLevel) {
         this.writeJson(`${APP_CONFIG.cachePrefix}${def.level}`, def);
@@ -104,6 +125,19 @@ export class SaveStore {
             const lvl = Number(key.slice(APP_CONFIG.cachePrefix.length));
             if (!Number.isInteger(lvl) || lvl < keepFromLevel) this.backend.removeItem(key);
         }
+    }
+    loadDaily() {
+        return normalizeDailyState(this.readJson(APP_CONFIG.dailyStorageKey));
+    }
+    saveDaily(daily) {
+        this.writeJson(APP_CONFIG.dailyStorageKey, daily);
+    }
+    getDailyLevel(date) {
+        const def = this.readJson(APP_CONFIG.dailyLevelKey);
+        return isWellFormedLevel(def) && def.date === date ? def : null;
+    }
+    putDailyLevel(def) {
+        this.writeJson(APP_CONFIG.dailyLevelKey, def);
     }
     migrateLegacy() {
         const legacy = this.readJson(APP_CONFIG.legacyStorageKey);
@@ -127,6 +161,7 @@ export function updateRecord(profile, level, result) {
     const isRecord = !previous
         || result.moves < previous.moves
         || (result.moves === previous.moves && result.timeMs < previous.timeMs);
-    if (isRecord) profile.records[level] = { moves: result.moves, timeMs: result.timeMs };
-    return { previous, isRecord };
+    const bestRank = pickBetterRank(previous?.rank, result.rank);
+    profile.records[level] = createRecord(isRecord ? result : previous, bestRank);
+    return { previous, isRecord, bestRank };
 }
