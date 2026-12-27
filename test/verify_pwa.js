@@ -126,7 +126,12 @@ const projectRoot = resolve('.');
         addEventListener: (type, handler) => { listeners[type] = handler; },
         clients: { claim: async () => {} }
     };
-    new Function('self', 'caches', 'fetch', readFileSync(join(projectRoot, 'sw.js'), 'utf-8'))(self, caches, fakeFetch);
+    const fakes = { self, caches, fetch: fakeFetch };
+    const originals = Object.keys(fakes).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(fakes)) {
+        Object.defineProperty(globalThis, name, { value, configurable: true });
+    }
+    await import('../sw.js');
     const dispatch = async (type, event = {}) => {
         const pending = [];
         listeners[type]({ ...event, waitUntil: p => pending.push(p), respondWith: p => pending.push(p) });
@@ -149,6 +154,10 @@ const projectRoot = resolve('.');
         if (await response.clone().text() !== '舊版') throw new Error(`已安裝的快取被新版內容覆寫: ${url}`);
     }
     if (await load('./README.md') !== undefined) throw new Error('不在預快取清單的檔案應交給瀏覽器處理！');
+    for (const [name, original] of originals) {
+        if (original) Object.defineProperty(globalThis, name, original);
+        else delete globalThis[name];
+    }
     console.log('✓ 新版尚未套用時，已安裝的版本不會混入新檔案');
 }
 {
